@@ -1,3 +1,12 @@
+
+# Oyun Mağazası (7. Hafta Ödevi)
+
+`SectionList` ile kategorili mağaza (Silahlar, Zırhlar, Şişeler) ve `FlatList` ile çanta listesi içeren React Native / Expo uygulaması.
+
+---
+
+
+
 # Welcome to your Expo app 👋
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
