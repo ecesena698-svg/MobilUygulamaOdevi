@@ -1,98 +1,99 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { FlatList, SectionList, StyleSheet, Text, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { UrunSatiri } from '@/components/urun-satiri';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
+type Urun = {
+  id: number;
+  ad: string;
+  fiyat: number;
+};
+
+type CantaEsyasi = {
+  id: string;
+  ad: string;
+};
+
+const magaza = [
+  {
+    title: 'Silahlar',
+    data: [
+      { id: 1, ad: 'Ejder Kılıcı', fiyat: 300 },
+      { id: 2, ad: 'Gölge Hançeri', fiyat: 150 },
+      { id: 3, ad: 'Ateş Asası', fiyat: 250 },
+    ],
+  },
+  {
+    title: 'Zırhlar',
+    data: [
+      { id: 4, ad: 'Demir Zırh', fiyat: 200 },
+      { id: 5, ad: 'Elf Pelerini', fiyat: 120 },
+    ],
+  },
+  {
+    title: 'Şişeler',
+    data: [
+      { id: 6, ad: 'Can Şişesi', fiyat: 30 },
+      { id: 7, ad: 'Mana Şişesi', fiyat: 40 },
+    ],
+  },
+];
+
+export default function MagazaEkrani() {
+  const [altin, setAltin] = useState(500);
+  const [canta, setCanta] = useState<CantaEsyasi[]>([]);
+
+  function satinAl(urun: Urun) {
+    if (altin < urun.fiyat) {
+      return;
+    }
+    const yeniEsya = { id: `${urun.id}-${Date.now()}`, ad: urun.ad };
+    setAltin(altin - urun.fiyat);
+    setCanta([...canta, yeniEsya]);
   }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <View style={styles.ekran}>
+      <Text style={styles.baslik}>Mağaza</Text>
+      <Text style={styles.altin}>Altının: {altin}</Text>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+      <SectionList
+        style={styles.magaza}
+        sections={magaza}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => (
+          <UrunSatiri
+            ad={item.ad}
+            fiyat={item.fiyat}
+            altin={altin}
+            onSatinAl={() => satinAl(item)}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        )}
+        renderSectionHeader={({ section }) => (
+          <Text style={styles.bolumBaslik}>{section.title}</Text>
+        )}
+      />
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      <Text style={styles.cantaBaslik}>Çantam ({canta.length})</Text>
+      <FlatList
+        style={styles.canta}
+        data={canta}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <Text style={styles.cantaEsya}>{item.ad}</Text>}
+        ListEmptyComponent={<Text style={styles.bos}>Çantan boş. Bir şeyler satın al!</Text>}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  ekran: { flex: 1, backgroundColor: '#f4f6fb', paddingTop: 60, paddingHorizontal: 16 },
+  baslik: { fontSize: 26, fontWeight: 'bold' },
+  altin: { fontSize: 18, fontWeight: 'bold', color: '#b8860b', marginTop: 4, marginBottom: 12 },
+  magaza: { flex: 2 },
+  bolumBaslik: { fontSize: 18, fontWeight: 'bold', backgroundColor: '#eef3ff', padding: 8, marginBottom: 8 },
+  cantaBaslik: { fontSize: 20, fontWeight: 'bold', marginTop: 12, marginBottom: 8 },
+  canta: { flex: 1 },
+  cantaEsya: { fontSize: 16, backgroundColor: 'white', padding: 10, borderRadius: 8, marginBottom: 6 },
+  bos: { textAlign: 'center', color: 'gray', marginTop: 16 },
 });
